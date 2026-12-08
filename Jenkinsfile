@@ -1,25 +1,38 @@
+
 pipeline {
     agent any
 
+    triggers {
+        githubPush()
+    }
+
     stages {
+
         stage('Checkout Source Code') {
             steps {
-                echo 'Pulling code from Git repository...'
+                echo 'Pulling code from GitHub...'
                 checkout scm
             }
         }
 
-        stage('Build & Execute Script') {
+        stage('Build') {
             steps {
-                echo 'Running first.py...'
-                bat 'python first.py'
+                echo 'Checking Python version...'
+                bat '"C:\\Users\\ASUS\\AppData\\Local\\Python\\bin\\python.exe" --version'
             }
         }
 
-        stage('Code Stability Check') {
+        stage('Test') {
             steps {
-                echo 'Verifying pipeline execution...'
-                bat 'echo "Python script executed successfully!"'
+                echo 'Checking Python syntax...'
+                bat '"C:\\Users\\ASUS\\AppData\\Local\\Python\\bin\\python.exe" -m py_compile first.py'
+            }
+        }
+
+        stage('Execute') {
+            steps {
+                echo 'Executing Python program...'
+                bat '"C:\\Users\\ASUS\\AppData\\Local\\Python\\bin\\python.exe" first.py'
             }
         }
     }
@@ -29,7 +42,7 @@ pipeline {
             echo 'SUCCESS: CI Pipeline completed successfully!'
         }
         failure {
-            echo 'FAILURE: Pipeline failed. Check build logs.'
+            echo 'FAILURE: Check Console Output.'
         }
     }
 }
